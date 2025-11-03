@@ -9,9 +9,16 @@ pub enum Commands {
         #[command(subcommand)]
         action: InventoryAction,
     },
+
     /// Show who you are
     Whoami,
+
     /// Show where you are
     Whereami,
+
+    /// Look around
     Look,
+
+    /// Attack target
+    Attack { target: String },
 }

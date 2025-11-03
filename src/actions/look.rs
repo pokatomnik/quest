@@ -1,15 +1,17 @@
-use super::super::icons::icons::{get_direction_icon_by_name, get_item_icon_by_name};
+use super::super::icons::icons::{GHOST, get_direction_icon_by_name, get_item_icon_by_name};
 use std::error::Error;
 
 struct PlaceInfo {
     dir_names: Vec<String>,
     file_names: Vec<String>,
+    symlinks: Vec<String>,
 }
 
 fn list_dir(place: &str) -> Result<PlaceInfo, Box<dyn Error>> {
     let mut place_info = PlaceInfo {
         dir_names: Vec::new(),
         file_names: Vec::new(),
+        symlinks: Vec::new(),
     };
 
     let result = std::fs::read_dir(place);
@@ -36,6 +38,10 @@ fn list_dir(place: &str) -> Result<PlaceInfo, Box<dyn Error>> {
             place_info
                 .file_names
                 .push(entry.file_name().to_string_lossy().into_owned());
+        } else if metadata.is_symlink() {
+            place_info
+                .symlinks
+                .push(entry.file_name().to_string_lossy().into_owned());
         }
     }
     place_info.dir_names.sort_by(|a, b| a.cmp(b));
@@ -53,13 +59,15 @@ pub fn look() {
     }
     let items_around = items_around.unwrap();
 
-    if items_around.dir_names.len() == 0 && items_around.file_names.len() == 0 {
+    let is_empty = items_around.dir_names.len() == 0
+        && items_around.file_names.len() == 0
+        && items_around.symlinks.len() == 0;
+    if is_empty {
         println!("You see the empty place. Nothing is here, nothing to take, nothing to do.");
+        return;
     }
 
-    if items_around.dir_names.len() > 0 || items_around.file_names.len() > 0 {
-        println!("You look around {} and see:", place);
-    }
+    println!("You look around {} and see:", place);
 
     if items_around.dir_names.len() > 0 {
         println!("Directions:");
@@ -82,6 +90,13 @@ pub fn look() {
                 get_item_icon_by_name(file_name),
                 file_name
             );
+        }
+    }
+
+    if items_around.symlinks.len() > 0 {
+        println!("There are some ghosts around you:");
+        for symlink in &items_around.symlinks {
+            println!("{}{}\t{}", " ".repeat(5), GHOST, symlink);
         }
     }
 }

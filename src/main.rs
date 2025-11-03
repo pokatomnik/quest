@@ -13,6 +13,7 @@ fn main() {
         Commands::Whoami => actions::whoami::whoami(),
         Commands::Whereami => actions::whereami::whereami(),
         Commands::Look => actions::look::look(),
+        Commands::Attack { target } => actions::attack::attack(target),
         _ => println!("Unknown command"),
     }
 }
