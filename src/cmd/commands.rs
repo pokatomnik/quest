@@ -1,0 +1,17 @@
+use clap::{Subcommand, command};
+
+use crate::cmd::inventory::InventoryAction;
+
+#[derive(Subcommand, Debug, Clone)]
+pub enum Commands {
+    /// Inventory-related commands
+    Inv {
+        #[command(subcommand)]
+        action: InventoryAction,
+    },
+    /// Show who you are
+    Whoami,
+    /// Show where you are
+    Whereami,
+    Look,
+}
