@@ -2,6 +2,8 @@ use std::env;
 use std::fs;
 use std::path::PathBuf;
 
+use crate::state::state::State;
+
 pub fn attack(target: String) {
     let current_dir = env::current_dir();
     if current_dir.is_err() {
@@ -16,43 +18,58 @@ pub fn attack(target: String) {
         return;
     }
     let target_metadata = target_metadata.unwrap();
+
+    let mut remove_result: Option<()> = None;
+
     if target_metadata.is_file() {
-        return attack_file(target, target_path);
+        remove_result = attack_file(target, &target_path).ok();
+    } else if target_metadata.is_dir() {
+        remove_result = attack_directory(target, &target_path).ok();
+    } else if target_metadata.is_symlink() {
+        remove_result = attack_symlink(target, &target_path).ok();
     }
-    if target_metadata.is_dir() {
-        return attack_directory(target, target_path);
+
+    if remove_result.is_none() {
+        return;
     }
-    if target_metadata.is_symlink() {
-        return attack_symlink(target, target_path);
-    }
+
+    let mut state = State::load();
+    state
+        .hero
+        .inventory_items
+        .remove(&target_path.display().to_string());
+    let _ = state.save();
 }
 
-fn attack_file(target: String, path: PathBuf) {
+fn attack_file(target: String, path: &PathBuf) -> Result<(), Box<dyn std::error::Error>> {
     println!("You attack '{}' with your mighty keyboard! ⚔️", &target);
     let result = fs::remove_file(path);
     if result.is_err() {
         println!("{} is too powerful! Attack failed!", &target);
-        return;
+        return Err(Box::new(result.unwrap_err()));
     }
-    println!("You slayed the enemy!")
+    println!("You slayed the enemy!");
+    return Ok(());
 }
 
-fn attack_directory(target: String, path: PathBuf) {
+fn attack_directory(target: String, path: &PathBuf) -> Result<(), Box<dyn std::error::Error>> {
     println!("You try to block the '{}' passage...", &target);
     let result = fs::remove_dir(path);
     if result.is_err() {
         println!("You fail to block the '{}' passage!", &target);
-        return;
+        return Err(Box::new(result.unwrap_err()));
     }
     println!("You successfully blocked the passage!");
+    return Ok(());
 }
 
-fn attack_symlink(target: String, path: PathBuf) {
+fn attack_symlink(target: String, path: &PathBuf) -> Result<(), Box<dyn std::error::Error>> {
     println!("You attempt to exorcise the ghost '{}'...", &target);
     let result = fs::remove_file(path);
     if result.is_err() {
         println!("You fail to exorcise the ghost '{}'!", &target);
-        return;
+        return Err(Box::new(result.unwrap_err()));
     }
     println!("You successfully exorcise the ghost '{}'", &target);
+    return Ok(());
 }

@@ -51,7 +51,13 @@ fn list_dir(place: &str) -> Result<PlaceInfo, Box<dyn Error>> {
 }
 
 pub fn look() {
-    let place = std::env::current_dir().unwrap().display().to_string();
+    let place = std::env::current_dir();
+    if place.is_err() {
+        println!("This place is cursed, go back!");
+        return;
+    }
+
+    let place = place.unwrap().display().to_string();
     let items_around = list_dir(&place);
     if items_around.is_err() {
         println!("This place is cursed, go back!");

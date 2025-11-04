@@ -5,7 +5,7 @@ use crate::cmd::inventory::InventoryAction;
 #[derive(Subcommand, Debug, Clone)]
 pub enum Commands {
     /// Inventory-related commands
-    Inv {
+    Inventory {
         #[command(subcommand)]
         action: InventoryAction,
     },
