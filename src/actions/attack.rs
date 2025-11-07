@@ -54,7 +54,7 @@ fn attack_file(target: String, path: &PathBuf) -> Result<(), Box<dyn std::error:
 
 fn attack_directory(target: String, path: &PathBuf) -> Result<(), Box<dyn std::error::Error>> {
     println!("You try to block the '{}' passage...", &target);
-    let result = fs::remove_dir(path);
+    let result = fs::remove_dir_all(path);
     if result.is_err() {
         println!("You fail to block the '{}' passage!", &target);
         return Err(Box::new(result.unwrap_err()));

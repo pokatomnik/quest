@@ -18,7 +18,7 @@ fn main() {
         Commands::Inventory { action } => match action {
             InventoryAction::Pick { filename } => actions::pick::pick(filename),
             InventoryAction::Inspect => actions::inventory_inspect::inventory_inspect(),
-            _ => println!("unknown inventory action"),
+            InventoryAction::Drop { filename } => actions::drop::drop(filename),
         },
     }
 }
