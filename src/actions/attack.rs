@@ -1,5 +1,6 @@
 use std::env;
 use std::fs;
+use std::io::Write;
 use std::path::PathBuf;
 
 use crate::state::state::State;
@@ -42,6 +43,11 @@ pub fn attack(target: String) {
 }
 
 fn attack_file(target: String, path: &PathBuf) -> Result<(), Box<dyn std::error::Error>> {
+    let user_sure = confirm(&format!("Are you sure you want attack '{}'?", &target));
+    if !user_sure {
+        println!("Attack cancelled!");
+        return Ok(());
+    }
     println!("You attack '{}' with your mighty keyboard! ⚔️", &target);
     let result = fs::remove_file(path);
     if result.is_err() {
@@ -53,6 +59,14 @@ fn attack_file(target: String, path: &PathBuf) -> Result<(), Box<dyn std::error:
 }
 
 fn attack_directory(target: String, path: &PathBuf) -> Result<(), Box<dyn std::error::Error>> {
+    let user_sure = confirm(&format!(
+        "Are you sure you want to block ths '{}' passage?",
+        &target
+    ));
+    if !user_sure {
+        println!("Block cancelled!");
+        return Ok(());
+    }
     println!("You try to block the '{}' passage...", &target);
     let result = fs::remove_dir_all(path);
     if result.is_err() {
@@ -64,6 +78,14 @@ fn attack_directory(target: String, path: &PathBuf) -> Result<(), Box<dyn std::e
 }
 
 fn attack_symlink(target: String, path: &PathBuf) -> Result<(), Box<dyn std::error::Error>> {
+    let user_sure = confirm(&format!(
+        "Are you sure you want to exorcise this '{}' ghost?",
+        &target
+    ));
+    if !user_sure {
+        println!("Exorcism cancelled!");
+        return Ok(());
+    }
     println!("You attempt to exorcise the ghost '{}'...", &target);
     let result = fs::remove_file(path);
     if result.is_err() {
@@ -72,4 +94,18 @@ fn attack_symlink(target: String, path: &PathBuf) -> Result<(), Box<dyn std::err
     }
     println!("You successfully exorcise the ghost '{}'", &target);
     return Ok(());
+}
+
+fn confirm(request: &str) -> bool {
+    print!("{} (y/N): ", request);
+    std::io::stdout().flush().unwrap();
+    let mut response: String = String::new();
+    let result = std::io::stdin().read_line(&mut response);
+    return match result {
+        Ok(_) => match response.trim().to_lowercase().as_str() {
+            "y" | "yes" | "da" => true,
+            _ => false,
+        },
+        Err(_) => false,
+    };
 }
